@@ -1,7 +1,9 @@
-# Installs the app for real, opens it, plays a Tamil clip into a fake microphone and checks that Tamil text appears.
+# Installs the app for real, opens it, checks that it gets ready, and uninstalls it.
+# Speech is tested too if you put a recording next to this file as tamil.wav (it must say one of the words in drive.mjs).
 param([string]$Setup)
 $ErrorActionPreference = 'Stop'
 $clip = Join-Path $PSScriptRoot 'tamil.wav'
+$speech = Test-Path $clip
 $p = Start-Process $Setup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
 if ($p.ExitCode) { throw "setup failed: $($p.ExitCode)" }
 $exe = Join-Path $env:LOCALAPPDATA 'Programs\Tamil Typing\Tamil Typing.exe'
@@ -13,7 +15,7 @@ $k = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments
 New-Item $k -Force | Out-Null; Set-ItemProperty $k 'Tamil Typing.exe' $extra
 $app = Start-Process $exe -PassThru
 try {
-  node (Join-Path $PSScriptRoot 'drive.mjs')
+  node (Join-Path $PSScriptRoot 'drive.mjs') $(if ($speech) { 'speech' } else { 'open-only' })
   $code = $LASTEXITCODE
   if ($code) {
     $app.Refresh(); Write-Host "diag: exited=$($app.HasExited) title=$($app.MainWindowTitle)"
@@ -24,10 +26,10 @@ try {
     $b = [System.Windows.Forms.SystemInformation]::VirtualScreen; $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height
     [System.Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size); $i.Save("$PWD\windows-test.png")
   }
-  if ($code) { throw 'the app did not write Tamil text' }
+  if ($code) { throw 'the app did not pass the check' }
   if ($app.HasExited) { throw 'the app closed by itself' }
 } finally { if (-not $app.HasExited) { [void]$app.CloseMainWindow(); Start-Sleep 3; if (-not $app.HasExited) { Stop-Process $app -Force } } }
 $un = Join-Path (Split-Path $exe) 'unins000.exe'
 Start-Process $un '/VERYSILENT /SUPPRESSMSGBOXES' -Wait; Start-Sleep 3
 if (Test-Path $exe) { throw 'uninstall left the app behind' }
-Write-Host 'installed, wrote Tamil, uninstalled: OK'
+Write-Host "installed, $(if ($speech) { 'wrote Tamil' } else { 'opened and got ready (speech not tested)' }), uninstalled: OK"

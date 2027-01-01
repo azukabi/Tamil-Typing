@@ -13,3 +13,4 @@ Windows/packages/
 xcuserdata/
 .DS_Store
 iOS/team-id.txt
+Windows/test/*.wav

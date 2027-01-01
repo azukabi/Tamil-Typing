@@ -11,7 +11,12 @@ const js = async x => (await send("Runtime.evaluate", { expression: x, awaitProm
 const status = () => js("document.getElementById('status').textContent");
 const mic = "document.getElementById('mic')";
 for (let i = 0; i < 90 && await js(mic + ".disabled") !== false; i++) await sleep(1000);
-console.log("start:", await status()); await js(mic + ".click()"); await sleep(9000);
+console.log("start:", await status());
+if (process.argv[2] === "open-only") { // no recording to play: only check that the app opens and loads its speech model
+  for (let i = 0; i < 60 && await status() !== "Ready"; i++) await sleep(1000);
+  const ok = await status() === "Ready"; console.log("end:", await status()); process.exit(ok ? 0 : 1);
+}
+await js(mic + ".click()"); await sleep(9000);
 console.log("listening:", await status()); await js(mic + ".click()");
 let text = ""; for (let i = 0; i < 40; i++) { await sleep(1000); if (await js("!live")) break; }
 text = await js("[...document.querySelectorAll('.ta')].map(e => e.textContent).join('\\n')") || "";
