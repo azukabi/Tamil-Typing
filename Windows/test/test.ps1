@@ -6,7 +6,11 @@ $p = Start-Process $Setup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -Pass
 if ($p.ExitCode) { throw "setup failed: $($p.ExitCode)" }
 $exe = Join-Path $env:LOCALAPPDATA 'Programs\Tamil\Tamil.exe'
 if (-not (Test-Path $exe)) { throw "not installed at $exe" }
-$env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=9222 --use-fake-device-for-media-stream --use-file-for-fake-audio-capture=$clip"
+$extra = "--remote-debugging-port=9222 --use-fake-device-for-media-stream --use-file-for-fake-audio-capture=$clip"
+$env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = $extra
+# elevated programs on newer Windows ignore that variable; the machine policy still counts (this is a throwaway test PC)
+$k = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
+New-Item $k -Force | Out-Null; Set-ItemProperty $k 'Tamil.exe' $extra
 $app = Start-Process $exe -PassThru
 try {
   node (Join-Path $PSScriptRoot 'drive.mjs')
@@ -14,7 +18,7 @@ try {
   if ($code) {
     $app.Refresh(); Write-Host "diag: exited=$($app.HasExited) title=$($app.MainWindowTitle)"
     foreach ($h in 'HKLM:\SOFTWARE\WOW6432Node', 'HKLM:\SOFTWARE', 'HKCU:\Software') { $v = (Get-ItemProperty "$h\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" -ErrorAction SilentlyContinue).pv; if ($v) { Write-Host "diag: WebView2 $v in $h" } }
-    Get-CimInstance Win32_Process | Where-Object Name -match 'webview|tamil' | ForEach-Object { Write-Host "diag: $($_.Name) $($_.CommandLine)".Substring(0, [Math]::Min(220, "diag: $($_.Name) $($_.CommandLine)".Length)) }
+    Get-CimInstance Win32_Process | Where-Object Name -match 'webview|tamil' | Where-Object CommandLine -notmatch '--type=' | ForEach-Object { Write-Host "diag: $($_.Name) $($_.CommandLine)".Substring(0, [Math]::Min(1500, "diag: $($_.Name) $($_.CommandLine)".Length)) }
     try { Write-Host "diag: port $((Invoke-WebRequest http://127.0.0.1:9222/json -TimeoutSec 5).Content)" } catch { Write-Host "diag: port $($_.Exception.Message)" }
     Add-Type -AssemblyName System.Windows.Forms, System.Drawing
     $b = [System.Windows.Forms.SystemInformation]::VirtualScreen; $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height
