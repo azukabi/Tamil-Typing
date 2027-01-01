@@ -4,9 +4,11 @@ Speak Tamil and see it written in Tamil. Works fully offline: nothing leaves the
 
 | Device | File | How to install |
 |---|---|---|
-| **Mac** (macOS 13.3+) | `macOS/Tamil.app` | Drag it into Applications. For another Mac send `Tamil-macOS.zip`; there, allow it once in System Settings > Privacy & Security > Open Anyway. |
+| **Mac, Apple Silicon** (M1 or newer, macOS 13.3+) | `macOS/Tamil-Mac-AppleSilicon.dmg` | Open it and drag Tamil into Applications. On another Mac, allow it once in System Settings > Privacy & Security > Open Anyway. |
+| **Mac, Intel** (macOS 13.3+) | `macOS/Tamil-Mac-Intel.dmg` | Same. |
 | **Android** (8.1+) | `Android/Tamil.apk` | Send it to the phone, tap it, allow "install unknown apps". |
-| **Windows** 10/11 | `Windows/Tamil-Windows.zip` | Extract everything, double-click **Install Tamil.cmd** (SmartScreen: More info > Run anyway). Uses Microsoft Edge. |
+| **Windows, Intel/AMD** (10/11) | `Windows/Tamil-Windows-x64-Setup.exe` | Double-click (SmartScreen: More info > Run anyway). |
+| **Windows, ARM** (11) | `Windows/Tamil-Windows-ARM64-Setup.exe` | Same. |
 | **iPhone / iPad** (iOS 16.4+) | `iOS/Tamil.xcodeproj` or `iOS/Tamil.ipa` | See below. |
 
 ## iPhone
@@ -26,7 +28,8 @@ Or drop `Tamil.ipa` into Sideloadly. With a free Apple ID the app stops after 7 
 The repository holds the source only. Run the `build.sh` of the platform you want; that makes the files in the table above. Needs a Mac with Xcode; Android also needs the Android SDK and Android Studio.
 
 ## Changing it
-Everything shared is in `shared/web`. After editing, run `sh macOS/build.sh`, `sh Android/build.sh`, `sh iOS/build.sh`, `sh Windows/build.sh`.
+Everything shared is in `shared/web`. After editing, run `sh macOS/build.sh`, `sh Android/build.sh`, `sh iOS/build.sh`.
+The Windows installers are built and tested on GitHub: Actions > Windows > Run workflow.
 Back up `Android/keys/` and keep it private: Android updates must be signed with it.
 
 ## Made with

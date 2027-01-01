@@ -154,5 +154,3 @@ $("file").onchange = async () => {
 $("clear").onclick = () => { if (confirm("Delete all saved text?")) { while (cards.length) remove(cards[0]); save(); idle(); } };
 addEventListener("keydown", e => { if (e.code === "Space" && (e.target === document.body)) { e.preventDefault(); if (!$("mic").disabled) $("mic").click(); } });
 load(); buttons();
-// Windows only: tells the small local file server (Windows/package/app.ps1) that the window is still open.
-if (location.hostname === "localhost") setInterval(() => fetch("/ping").catch(() => {}), 20000);

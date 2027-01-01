@@ -3,6 +3,10 @@ Android/keys/
 # built apps (make them with the build.sh scripts)
 *.app/
 *.zip
+*.dmg
+*.exe
+Windows/out/
+Windows/packages/
 *.apk
 *.ipa
 *.idsig

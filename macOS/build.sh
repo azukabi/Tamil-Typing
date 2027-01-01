@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds "Tamil.app" (Apple Silicon + Intel). After editing ../shared/web, just run this again.
+# Builds "Tamil.app" (runs on both) and a .dmg each for Apple Silicon and Intel. After editing ../shared/web, just run this again.
 set -e
 cd "$(dirname "$0")"
 APP="Tamil.app"; TMP=$(mktemp -d); VERSION=$(cat ../shared/version.txt)
@@ -34,6 +34,14 @@ cat > "$APP/Contents/Info.plist" <<EOF
 </dict></plist>
 EOF
 codesign --force --deep --sign - "$APP"   # ad-hoc signature (required to run on Apple Silicon)
-rm -rf "$TMP" Tamil-macOS.zip
-ditto -c -k --keepParent "$APP" Tamil-macOS.zip
-echo "Built: $(pwd)/$APP"
+
+# one disk image per processor type: open it, drag Tamil into Applications
+for ARCH in arm64 x86_64; do
+  [ $ARCH = arm64 ] && DMG=Tamil-Mac-AppleSilicon.dmg || DMG=Tamil-Mac-Intel.dmg
+  D="$TMP/dmg-$ARCH"; mkdir "$D"; cp -R "$APP" "$D/"; ln -s /Applications "$D/Applications"
+  cp "$TMP/$ARCH" "$D/$APP/Contents/MacOS/Tamil"
+  codesign --force --deep --sign - "$D/$APP"
+  rm -f "$DMG"; hdiutil create -quiet -volname Tamil -srcfolder "$D" -fs HFS+ -format UDZO "$DMG"
+  echo "Built: $(pwd)/$DMG"
+done
+rm -rf "$TMP"
