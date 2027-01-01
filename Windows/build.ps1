@@ -2,7 +2,7 @@
 # Needs Visual Studio 2022 (C++), Inno Setup 6 and nuget. GitHub does this for us: .github/workflows/windows.yml
 param([ValidateSet('x64', 'arm64')][string]$Arch = 'x64')
 $ErrorActionPreference = 'Stop'
-Set-Location $PSScriptRoot
+Push-Location $PSScriptRoot
 $WV = '1.0.4443.33'
 $Version = (Get-Content ..\shared\version.txt).Trim()
 $Comma = (($Version + '.0.0.0').Split('.')[0..3]) -join ','
@@ -24,3 +24,4 @@ if ($LASTEXITCODE) { throw 'compile failed' }
 & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q "/DArch=$Arch" "/DVersion=$Version" installer.iss
 if ($LASTEXITCODE) { throw 'installer failed' }
 Get-ChildItem out\*.exe
+Pop-Location
