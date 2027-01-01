@@ -10,12 +10,14 @@ case "$F" in
   *.rpm) dnf install -y -q "$F" >/dev/null; RUN=tamil-typing;;
   *.AppImage) cp "$F" "$W/app.AppImage"; chmod 755 "$W/app.AppImage"; RUN="$W/app.AppImage";;
 esac
+# a container shares the kernel of its Ubuntu host; real Fedora does not have this Ubuntu-only restriction
+[ ! -e /etc/fedora-release ] || sysctl -qw kernel.apparmor_restrict_unprivileged_userns=0 || true
 id tester >/dev/null 2>&1 || useradd -m tester
-su tester -c "cd; xvfb-run -a '$RUN' --remote-debugging-port=9222 --use-fake-device-for-media-stream --use-file-for-fake-audio-capture='$W/say.wav'" > "$W/log" 2>&1 &
+su tester -c "cd; xvfb-run -a '$RUN' --enable-logging=stderr --remote-debugging-port=9222 --use-fake-device-for-media-stream --use-file-for-fake-audio-capture='$W/say.wav'" > "$W/log" 2>&1 &
 OK=0; node "$HERE/../../shared/test/drive.mjs" speech || OK=1
 pgrep -u tester -af 'type=renderer' | grep -o -- '--no-sandbox' | sort -u | sed 's/^/note: started with /' || true
 pkill -u tester || true; sleep 2
-[ $OK = 0 ] || { echo "--- app log"; tail -40 "$W/log"; exit 1; }
+[ $OK = 0 ] || { echo "--- app log"; tail -40 "$W/log"; echo "--- system"; dmesg 2>/dev/null | grep -iE 'apparmor.*(tamil|userns)|trap' | tail -8; ls -l /etc/apparmor.d/tamil* /opt/Tamil*/chrome-sandbox 2>/dev/null; exit 1; }
 case "$F" in
   *.deb) apt-get remove -y tamil-typing >/dev/null;;
   *.rpm) dnf remove -y -q tamil-typing >/dev/null;;

@@ -2,7 +2,7 @@
 import { writeFileSync } from "node:fs";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let page;
-for (let i = 0; i < 150 && !page; i++) { try { page = (await (await fetch("http://127.0.0.1:9222/json")).json()).find(t => t.type === "page" && /^(https:\/\/tamil\.example|tamil:\/\/app)\//.test(t.url)); } catch {} if (!page) await sleep(1000); }
+for (let i = 0; i < 90 && !page; i++) { try { page = (await (await fetch("http://127.0.0.1:9222/json")).json()).find(t => t.type === "page" && /^(https:\/\/tamil\.example|tamil:\/\/app)\//.test(t.url)); } catch {} if (!page) await sleep(1000); }
 if (!page) { console.error("window did not open"); process.exit(1); }
 const ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
 let n = 0; const wait = new Map(); ws.onmessage = e => { const m = JSON.parse(e.data); if (wait.has(m.id)) { wait.get(m.id)(m); wait.delete(m.id); } };

@@ -15,17 +15,43 @@
   },
   "build": {
     "appId": "com.amarlab.tamiltranslator",
-    "electronLanguages": ["en-US"],
-    "files": ["main.js", "icon.png", "font/*"],
-    "extraResources": [{ "from": "../shared/web", "to": "web" }],
-    "directories": { "output": "out" },
+    "productName": "Tamil-Typing",
+    "toolsets": {
+      "appimage": "1.0.3"
+    },
+    "electronLanguages": [
+      "en-US"
+    ],
+    "files": [
+      "main.js",
+      "icon.png",
+      "font/*"
+    ],
+    "extraResources": [
+      {
+        "from": "../shared/web",
+        "to": "web"
+      }
+    ],
+    "directories": {
+      "output": "out"
+    },
     "npmRebuild": false,
     "linux": {
-      "target": ["deb", "rpm", "AppImage"],
+      "target": [
+        "deb",
+        "rpm",
+        "AppImage"
+      ],
       "icon": "icon.png",
       "category": "Utility",
       "executableName": "tamil-typing",
-      "synopsis": "Speak Tamil and see it typed in Tamil"
+      "synopsis": "Speak Tamil and see it typed in Tamil",
+      "desktop": {
+        "entry": {
+          "Name": "Tamil Typing"
+        }
+      }
     }
   }
 }
