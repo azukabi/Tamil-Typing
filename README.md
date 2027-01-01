@@ -1,6 +1,6 @@
 # Tamil
 
-Speak Tamil, read English. Works fully offline: speech is recognised and translated on the device.
+Speak Tamil and see it written in Tamil. Works fully offline: nothing leaves the device.
 
 | Device | File | How to install |
 |---|---|---|
@@ -17,17 +17,17 @@ Speak Tamil, read English. Works fully offline: speech is recognised and transla
 Or drop `Tamil.ipa` into Sideloadly. With a free Apple ID the app stops after 7 days and must be installed again.
 
 ## Using it
-- Press **Speak**, allow the microphone, talk, press **Stop**. Short pauses between sentences give better translations.
-- Tap the Tamil text to correct a wrong word; the English updates.
-- **Open audio** translates a recording or voice note.
+- Press **Speak**, allow the microphone, talk, press **Stop**. A short pause starts a new line.
+- Tap the Tamil text to correct a wrong word.
+- **Open audio** writes down a recording or voice note.
 - Recognition is not perfect (tinyasr's own benchmark: about 1 Tamil word in 4 has some error). Don't rely on it for medical, legal or safety decisions.
 
 ## Building from GitHub
-The repository holds the source only. After cloning, run `sh shared/fetch-models.sh` once (downloads about 230 MB), then the `build.sh` of the platform you want; that makes the files in the table above. Needs a Mac with Xcode; Android also needs the Android SDK and Android Studio.
+The repository holds the source only. Run the `build.sh` of the platform you want; that makes the files in the table above. Needs a Mac with Xcode; Android also needs the Android SDK and Android Studio.
 
 ## Changing it
 Everything shared is in `shared/web`. After editing, run `sh macOS/build.sh`, `sh Android/build.sh`, `sh iOS/build.sh`, `sh Windows/build.sh`.
 Back up `Android/keys/` and keep it private: Android updates must be signed with it.
 
 ## Made with
-tinyasr (Apache-2.0), IndicTrans2 by AI4Bharat (MIT; int8 ONNX export by hari31416), ONNX Runtime Web (MIT).
+tinyasr (Apache-2.0).

@@ -2,25 +2,16 @@
 const $ = id => document.getElementById(id);
 const KEY = "tamil-translator-cards";
 const cards = [];            // {id, words, open, ta, el, done}
-const cache = new Map();     // Tamil sentence -> English
-let nextId = 1, live = null, mic = null, sttReady = false, mtReady = false, busy = null;
+let nextId = 1, live = null, mic = null, sttReady = false;
 
 // ---- status line
 function status(t, bad) { $("status").textContent = t; $("status").classList.toggle("bad", !!bad); }
 function idle() {
   if (live) return;
-  status(!sttReady ? "Getting ready…" : !mtReady ? "Loading the translator… you can start speaking" : "Ready");
+  status(sttReady ? "Ready" : "Getting ready…");
 }
 
-// ---- sentences: translated one at a time, so finished ones appear while you still speak
-function sentences(t) {
-  const out = [];
-  for (const s of t.match(/[^.?!।\n]+(?:[.?!।]+(?=\s|$)|[.?!।](?=\S)|\n|$)/g) || []) {
-    const w = s.trim().split(/\s+/).filter(Boolean);
-    for (let i = 0; i < w.length; i += 40) out.push(w.slice(i, i + 40).join(" "));
-  }
-  return out.filter(s => /[\p{L}\p{N}]/u.test(s));
-}
+// ---- text
 // The Tamil model rarely writes full stops, so a pause in the speech also ends a sentence (shown as a new line).
 const PAUSE = 0.7;
 function textOf(c) {
@@ -34,34 +25,23 @@ function textOf(c) {
 // ---- cards
 function addCard(c) {
   const el = document.createElement("article"); el.className = "card";
-  el.innerHTML = '<div class="ta" lang="ta" role="textbox" aria-label="Tamil text, editable"></div><div class="en" lang="en"></div><div class="acts" hidden><button data-a="copy">Copy English</button><button data-a="copyta">Copy Tamil</button><button data-a="del">Delete</button></div>';
+  el.innerHTML = '<div class="ta" lang="ta" role="textbox" aria-label="Tamil text, editable"></div><div class="acts" hidden><button data-a="copy">Copy</button><button data-a="del">Delete</button></div>';
   c.el = el; cards.push(c); $("list").append(el); $("empty").hidden = true;
   const ta = el.querySelector(".ta");
-  ta.addEventListener("blur", () => { if (!c.done) return; const t = ta.innerText.trim(); if (t !== c.ta) { c.ta = t; draw(c); save(); pump(); } });
+  ta.addEventListener("blur", () => { if (!c.done) return; const t = ta.innerText.trim(); if (t !== c.ta) { c.ta = t; draw(c); save(); } });
   ta.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); ta.blur(); } });
   el.addEventListener("click", e => {
     const a = e.target.dataset && e.target.dataset.a; if (!a) return;
     if (a === "del") { remove(c); save(); }
-    else copy(a === "copy" ? english(c) : c.ta, e.target);
+    else copy(c.ta, e.target);
   });
   return c;
 }
 function remove(c) { cards.splice(cards.indexOf(c), 1); c.el.remove(); $("empty").hidden = cards.length > 0; buttons(); }
-function english(c) { return sentences(textOf(c)).map(s => cache.get(s) || "").join(" ").trim(); }
 function draw(c) {
-  const t = textOf(c), ta = c.el.querySelector(".ta"), en = c.el.querySelector(".en");
+  const t = textOf(c), ta = c.el.querySelector(".ta");
   if (document.activeElement !== ta) ta.textContent = t || (c.done ? "" : "…");
-  const list = sentences(t); en.textContent = "";
-  let missing = false;
-  list.forEach((s, i) => {
-    const sp = document.createElement("span"), got = cache.get(s);
-    if (got === undefined) { missing = true; sp.className = "wait"; sp.textContent = (c.shown[i] || "…") + " "; }
-    else { sp.textContent = got + " "; c.shown[i] = got; }
-    en.append(sp);
-  });
-  c.shown.length = list.length;
   if (c.done) { ta.setAttribute("contenteditable", "true"); c.el.querySelector(".acts").hidden = false; }
-  return !missing;
 }
 function toEnd() { const m = $("main"); m.scrollTop = m.scrollHeight; }
 function buttons() {
@@ -76,40 +56,14 @@ async function copy(t, b) {
   const was = b.dataset.label || (b.dataset.label = b.textContent); b.textContent = ok ? "Copied" : "Could not copy"; setTimeout(() => { b.textContent = was; }, 1400);
 }
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(cards.filter(c => c.done && c.ta).slice(-100).map(c => ({ ta: c.ta, en: sentences(c.ta).map(s => [s, cache.get(s)]) })))); } catch {}
+  try { localStorage.setItem(KEY, JSON.stringify(cards.filter(c => c.done && c.ta).slice(-100).map(c => ({ ta: c.ta })))); } catch {}
 }
 function load() {
   let old = []; try { old = JSON.parse(localStorage.getItem(KEY)) || []; } catch {}
-  for (const o of old) { for (const [s, e] of o.en) if (e != null) cache.set(s, e); draw(addCard({ id: nextId++, words: [], open: [], ta: o.ta, done: true, shown: [] })); }
+  for (const o of old) draw(addCard({ id: nextId++, words: [], open: [], ta: o.ta, done: true }));
   toEnd();
 }
 
-// ---- translation queue: finished sentences first; the one being spoken once it holds still for a moment
-const failed = new Set();
-let timer = 0;
-function pump() {
-  if (!mtReady || busy !== null) return;
-  for (let k = cards.length - 1; k >= 0; k--) {
-    const c = cards[k], list = sentences(textOf(c));
-    for (let i = 0; i < list.length; i++) {
-      const s = list[i];
-      if (cache.has(s) || failed.has(s)) continue;
-      const growing = !c.done && i === list.length - 1;
-      const since = performance.now() - (c.changed || 0);
-      if (growing && since < 450) { clearTimeout(timer); timer = setTimeout(pump, 460 - since); continue; }
-      busy = s; mt.postMessage({ text: s }); return;
-    }
-  }
-}
-const mt = new Worker("mt-worker.js");
-mt.onmessage = ev => {
-  const m = ev.data;
-  if (m.type === "ready") { mtReady = true; idle(); }
-  else if (m.type === "result") { cache.set(m.text, m.en); busy = null; for (const c of cards) draw(c); if (!live || mic) toEndIfLast(); save(); }
-  else { busy = null; if (m.src) failed.add(m.src); status((m.fatal ? "The translator could not start: " : "Could not translate: ") + m.text, true); }
-  pump();
-};
-mt.onerror = e => status("The translator could not start: " + (e.message || "unknown error"), true);
 function toEndIfLast() { const m = $("main"); if (m.scrollHeight - m.scrollTop - m.clientHeight < 160) toEnd(); }
 
 // ---- recognition
@@ -128,16 +82,15 @@ stt.onmessage = ev => {
       else if (e.type === "partial") c.open = [...(e.open || []), ...(e.tail || [])];
     }
     if (m.progress) status(`Reading the recording… ${Math.min(100, Math.round(m.progress * 100))}%`);
-    if (textOf(c) !== before) { c.changed = performance.now(); draw(c); toEndIfLast(); }
-    pump();
+    if (textOf(c) !== before) { draw(c); toEndIfLast(); }
   } else if (m.type === "done") finish(c);
 };
-function begin() { live = addCard({ id: nextId++, words: [], open: [], ta: null, done: false, shown: [] }); draw(live); toEnd(); buttons(); return live; }
+function begin() { live = addCard({ id: nextId++, words: [], open: [], ta: null, done: false }); draw(live); toEnd(); buttons(); return live; }
 function finish(c, keepStatus) {
   c.ta = textOf(c).trim(); c.done = true; live = null;
   if (!c.ta) { remove(c); if (!keepStatus) status("No Tamil speech heard. Move closer and try again."); }
   else { draw(c); toEnd(); if (!keepStatus) idle(); }
-  save(); buttons(); pump();
+  save(); buttons();
 }
 
 // ---- microphone: resampled to 16 kHz in an AudioWorklet (from tinyasr's web demo)
@@ -198,7 +151,7 @@ $("file").onchange = async () => {
     stt.postMessage({ type: "file", id: c.id, x }, [x.buffer]);
   } catch { remove(c); live = null; buttons(); status("This file could not be opened as audio.", true); }
 };
-$("clear").onclick = () => { if (confirm("Delete all saved translations?")) { while (cards.length) remove(cards[0]); save(); idle(); } };
+$("clear").onclick = () => { if (confirm("Delete all saved text?")) { while (cards.length) remove(cards[0]); save(); idle(); } };
 addEventListener("keydown", e => { if (e.code === "Space" && (e.target === document.body)) { e.preventDefault(); if (!$("mic").disabled) $("mic").click(); } });
 load(); buttons();
 // Windows only: tells the small local file server (Windows/package/app.ps1) that the window is still open.

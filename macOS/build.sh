@@ -30,7 +30,7 @@ cat > "$APP/Contents/Info.plist" <<EOF
   <key>CFBundleVersion</key><string>1</string>
   <key>LSMinimumSystemVersion</key><string>13.3</string>
   <key>NSHighResolutionCapable</key><true/>
-  <key>NSMicrophoneUsageDescription</key><string>Listens to your Tamil speech and translates it on this Mac. Nothing is uploaded.</string>
+  <key>NSMicrophoneUsageDescription</key><string>Listens to your Tamil speech and writes it down on this Mac. Nothing is uploaded.</string>
 </dict></plist>
 EOF
 codesign --force --deep --sign - "$APP"   # ad-hoc signature (required to run on Apple Silicon)

@@ -43,7 +43,7 @@ try {
     $last = Get-Date
     $res = $ctx.Response
     try {
-      # these two headers let the translator use several processor cores
+      # these two headers keep the page isolated from other sites
       $res.Headers.Add('Cross-Origin-Opener-Policy', 'same-origin')
       $res.Headers.Add('Cross-Origin-Embedder-Policy', 'require-corp')
       $res.Headers.Add('Cache-Control', 'no-store')

@@ -21,7 +21,7 @@ if ($Uninstall) {
   Write-Host "$Name has been removed."
   exit
 }
-Write-Host "Installing $Name (about 300 MB)..."
+Write-Host "Installing $Name (about 45 MB)..."
 New-Item -ItemType Directory -Force -Path $Dest | Out-Null
 Remove-Item (Join-Path $Dest 'web') -Recurse -Force -ErrorAction SilentlyContinue
 foreach ($f in 'web', 'app.ps1', 'install.ps1', 'Tamil.ico') { Copy-Item (Join-Path $PSScriptRoot $f) $Dest -Recurse -Force }
