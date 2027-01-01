@@ -1,0 +1,12 @@
+# private: the Android signing key must never be uploaded
+Android/keys/
+# built apps (make them with the build.sh scripts)
+*.app/
+*.zip
+*.apk
+*.ipa
+*.idsig
+# over GitHub's 100 MB limit: run sh shared/fetch-models.sh
+shared/web/mt/*.onnx.data
+xcuserdata/
+.DS_Store
