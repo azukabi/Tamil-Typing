@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds Tamil.apk with the Android SDK tools (no Gradle). Keep keys/: updates must be signed with the same key.
+# Builds Tamil-Typing.apk with the Android SDK tools (no Gradle). Keep keys/: updates must be signed with the same key.
 set -e
 cd "$(dirname "$0")"
 SDK="${ANDROID_HOME:-$HOME/Library/Android/sdk}"; BT="$SDK/build-tools/36.0.0"; JAR="$SDK/platforms/android-36/android.jar"
@@ -17,6 +17,6 @@ mkdir "$T/assets"; cp -R ../shared/web "$T/assets/web"
 "$BT/d8" --release --min-api 27 --lib "$JAR" --output "$T" $(find "$T/classes" -name '*.class')
 (cd "$T" && zip -q a.apk classes.dex)
 "$BT/zipalign" -f 4 "$T/a.apk" "$T/b.apk"
-"$BT/apksigner" sign --ks keys/release.jks --ks-pass file:keys/password.txt --out Tamil.apk "$T/b.apk"
-"$BT/apksigner" verify Tamil.apk && rm -rf "$T" Tamil.apk.idsig
-echo "Built: $(pwd)/Tamil.apk"
+"$BT/apksigner" sign --ks keys/release.jks --ks-pass file:keys/password.txt --out Tamil-Typing.apk "$T/b.apk"
+"$BT/apksigner" verify Tamil-Typing.apk && rm -rf "$T" Tamil-Typing.apk.idsig
+echo "Built: $(pwd)/Tamil-Typing.apk"

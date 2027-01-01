@@ -12,7 +12,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		A10000000000000000000001 /* Tamil.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Tamil.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000001 /* Tamil Typing.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Tamil Typing.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000011 /* web */ = {isa = PBXFileReference; lastKnownFileType = folder; name = web; path = ../shared/web; sourceTree = "<group>"; };
 		A10000000000000000000013 /* WebFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WebFiles.swift; path = ../shared/WebFiles.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -49,7 +49,7 @@
 		A10000000000000000000005 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				A10000000000000000000001 /* Tamil.app */,
+				A10000000000000000000001 /* Tamil Typing.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -74,7 +74,7 @@
 			);
 			name = Tamil;
 			productName = Tamil;
-			productReference = A10000000000000000000001 /* Tamil.app */;
+			productReference = A10000000000000000000001 /* Tamil Typing.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -143,7 +143,7 @@
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Tamil";
+				INFOPLIST_KEY_CFBundleDisplayName = "Tamil Typing";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Listens to your Tamil speech and writes it down on this device. Nothing is uploaded.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -155,9 +155,9 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.amarlab.tamiltranslator;
-				PRODUCT_NAME = "Tamil";
+				PRODUCT_NAME = "Tamil Typing";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -175,7 +175,7 @@
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Tamil";
+				INFOPLIST_KEY_CFBundleDisplayName = "Tamil Typing";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Listens to your Tamil speech and writes it down on this device. Nothing is uploaded.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -187,9 +187,9 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.amarlab.tamiltranslator;
-				PRODUCT_NAME = "Tamil";
+				PRODUCT_NAME = "Tamil Typing";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;

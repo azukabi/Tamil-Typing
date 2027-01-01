@@ -20,8 +20,8 @@ static bool dark() {
 }
 static void fail(HWND w, HRESULT hr) {
     wchar_t t[400];
-    swprintf_s(t, L"Tamil could not start its window (0x%08X).\n\nIt needs Microsoft Edge WebView2 Runtime, which is normally part of Windows. Open Microsoft's download page?", (unsigned)hr);
-    if (MessageBoxW(w, t, L"Tamil", MB_ICONERROR | MB_YESNO) == IDYES)
+    swprintf_s(t, L"Tamil Typing could not start its window (0x%08X).\n\nIt needs Microsoft Edge WebView2 Runtime, which is normally part of Windows. Open Microsoft's download page?", (unsigned)hr);
+    if (MessageBoxW(w, t, L"Tamil Typing", MB_ICONERROR | MB_YESNO) == IDYES)
         ShellExecuteW(w, L"open", L"https://developer.microsoft.com/microsoft-edge/webview2/", nullptr, nullptr, SW_SHOWNORMAL);
     PostQuitMessage(1);
 }
@@ -87,7 +87,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int show) {
     c.hbrBackground = CreateSolidBrush(dark() ? RGB(0x12, 0x15, 0x13) : RGB(0xF4, 0xF5, 0xF2));
     RegisterClassExW(&c);
     UINT d = GetDpiForSystem();
-    HWND w = CreateWindowExW(0, c.lpszClassName, L"Tamil", WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, MulDiv(780, d, 96), MulDiv(820, d, 96), nullptr, nullptr, inst, nullptr);
+    HWND w = CreateWindowExW(0, c.lpszClassName, L"Tamil Typing", WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, MulDiv(780, d, 96), MulDiv(820, d, 96), nullptr, nullptr, inst, nullptr);
     BOOL dk = dark(); DwmSetWindowAttribute(w, 20 /* DWMWA_USE_IMMERSIVE_DARK_MODE */, &dk, sizeof dk);
     ShowWindow(w, show);
 

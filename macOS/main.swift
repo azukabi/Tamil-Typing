@@ -17,7 +17,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         web.setValue(false, forKey: "drawsBackground") // no white flash in dark mode
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 760, height: 780),
                           styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
-        window.title = "Tamil"
+        window.title = "Tamil Typing"
         window.minSize = NSSize(width: 380, height: 460)
         window.contentView = web
         window.center()
@@ -50,10 +50,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             let it = NSMenuItem(), m = NSMenu(title: title); items.forEach { m.addItem($0) }; it.submenu = m; main.addItem(it)
         }
         func item(_ t: String, _ s: Selector, _ k: String) -> NSMenuItem { NSMenuItem(title: t, action: s, keyEquivalent: k) }
-        sub("Tamil", [
-            item("About Tamil", #selector(NSApplication.orderFrontStandardAboutPanel(_:)), ""), .separator(),
-            item("Hide Tamil", #selector(NSApplication.hide(_:)), "h"), .separator(),
-            item("Quit Tamil", #selector(NSApplication.terminate(_:)), "q")])
+        sub("Tamil Typing", [
+            item("About Tamil Typing", #selector(NSApplication.orderFrontStandardAboutPanel(_:)), ""), .separator(),
+            item("Hide Tamil Typing", #selector(NSApplication.hide(_:)), "h"), .separator(),
+            item("Quit Tamil Typing", #selector(NSApplication.terminate(_:)), "q")])
         sub("Edit", [
             item("Undo", Selector(("undo:")), "z"), item("Redo", Selector(("redo:")), "Z"), .separator(),
             item("Cut", #selector(NSText.cut(_:)), "x"), item("Copy", #selector(NSText.copy(_:)), "c"),

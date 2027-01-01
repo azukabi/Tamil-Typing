@@ -22,8 +22,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: windows-2022, file: Tamil-Windows-x64-Setup.exe }
-          - { os: windows-11-arm, file: Tamil-Windows-ARM64-Setup.exe }
+          - { os: windows-2022, file: Tamil-Typing-Windows-x64-Setup.exe }
+          - { os: windows-11-arm, file: Tamil-Typing-Windows-ARM64-Setup.exe }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4

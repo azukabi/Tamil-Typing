@@ -17,7 +17,7 @@ $o = "out\$Arch"
 @echo off
 call "$vs\VC\Auxiliary\Build\vcvarsall.bat" $vc || exit /b 1
 rc /nologo /DVER_COMMA=$Comma /DVER_TEXT=\"$Version\" /fo $o\app.res app.rc || exit /b 1
-cl /nologo /std:c++17 /EHsc /O2 /MT /W3 /DUNICODE /D_UNICODE /I "$sdk\include" /Fo$o\ /Fe$o\Tamil.exe main.cpp $o\app.res /link /SUBSYSTEM:WINDOWS /MANIFEST:NO "$sdk\$Arch\WebView2LoaderStatic.lib" user32.lib gdi32.lib shell32.lib ole32.lib advapi32.lib dwmapi.lib version.lib || exit /b 1
+cl /nologo /std:c++17 /EHsc /O2 /MT /W3 /DUNICODE /D_UNICODE /I "$sdk\include" /Fo$o\ /Fe"$o\Tamil Typing.exe" main.cpp $o\app.res /link /SUBSYSTEM:WINDOWS /MANIFEST:NO "$sdk\$Arch\WebView2LoaderStatic.lib" user32.lib gdi32.lib shell32.lib ole32.lib advapi32.lib dwmapi.lib version.lib || exit /b 1
 "@ | Set-Content -Encoding ascii "$o\build.cmd"
 cmd /c "$o\build.cmd"
 if ($LASTEXITCODE) { throw 'compile failed' }

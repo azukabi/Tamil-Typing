@@ -1,8 +1,8 @@
 #!/bin/sh
-# Builds "Tamil.app" (runs on both) and a .dmg each for Apple Silicon and Intel. After editing ../shared/web, just run this again.
+# Builds "Tamil Typing.app" (runs on both) and a .dmg each for Apple Silicon and Intel. After editing ../shared/web, just run this again.
 set -e
 cd "$(dirname "$0")"
-APP="Tamil.app"; TMP=$(mktemp -d); VERSION=$(cat ../shared/version.txt)
+APP="Tamil Typing.app"; TMP=$(mktemp -d); VERSION=$(cat ../shared/version.txt)
 rm -rf "$APP"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 for ARCH in arm64 x86_64; do
   swiftc -O -target $ARCH-apple-macos13.3 main.swift ../shared/WebFiles.swift -o "$TMP/$ARCH" -framework AppKit -framework WebKit
@@ -20,8 +20,8 @@ cat > "$APP/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>CFBundleName</key><string>Tamil</string>
-  <key>CFBundleDisplayName</key><string>Tamil</string>
+  <key>CFBundleName</key><string>Tamil Typing</string>
+  <key>CFBundleDisplayName</key><string>Tamil Typing</string>
   <key>CFBundleIdentifier</key><string>com.amarlab.tamiltranslator</string>
   <key>CFBundleExecutable</key><string>Tamil</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
@@ -35,13 +35,13 @@ cat > "$APP/Contents/Info.plist" <<EOF
 EOF
 codesign --force --deep --sign - "$APP"   # ad-hoc signature (required to run on Apple Silicon)
 
-# one disk image per processor type: open it, drag Tamil into Applications
+# one disk image per processor type: open it, drag Tamil Typing into Applications
 for ARCH in arm64 x86_64; do
-  [ $ARCH = arm64 ] && DMG=Tamil-Mac-AppleSilicon.dmg || DMG=Tamil-Mac-Intel.dmg
+  [ $ARCH = arm64 ] && DMG=Tamil-Typing-Mac-AppleSilicon.dmg || DMG=Tamil-Typing-Mac-Intel.dmg
   D="$TMP/dmg-$ARCH"; mkdir "$D"; cp -R "$APP" "$D/"; ln -s /Applications "$D/Applications"
   cp "$TMP/$ARCH" "$D/$APP/Contents/MacOS/Tamil"
   codesign --force --deep --sign - "$D/$APP"
-  rm -f "$DMG"; hdiutil create -quiet -volname Tamil -srcfolder "$D" -fs HFS+ -format UDZO "$DMG"
+  rm -f "$DMG"; hdiutil create -quiet -volname "Tamil Typing" -srcfolder "$D" -fs HFS+ -format UDZO "$DMG"
   echo "Built: $(pwd)/$DMG"
 done
 rm -rf "$TMP"

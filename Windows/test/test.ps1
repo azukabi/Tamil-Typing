@@ -4,13 +4,13 @@ $ErrorActionPreference = 'Stop'
 $clip = Join-Path $PSScriptRoot 'tamil.wav'
 $p = Start-Process $Setup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
 if ($p.ExitCode) { throw "setup failed: $($p.ExitCode)" }
-$exe = Join-Path $env:LOCALAPPDATA 'Programs\Tamil\Tamil.exe'
+$exe = Join-Path $env:LOCALAPPDATA 'Programs\Tamil Typing\Tamil Typing.exe'
 if (-not (Test-Path $exe)) { throw "not installed at $exe" }
 $extra = "--remote-debugging-port=9222 --use-fake-device-for-media-stream --use-file-for-fake-audio-capture=$clip"
 $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = $extra
 # elevated programs on newer Windows ignore that variable; the machine policy still counts (this is a throwaway test PC)
 $k = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
-New-Item $k -Force | Out-Null; Set-ItemProperty $k 'Tamil.exe' $extra
+New-Item $k -Force | Out-Null; Set-ItemProperty $k 'Tamil Typing.exe' $extra
 $app = Start-Process $exe -PassThru
 try {
   node (Join-Path $PSScriptRoot 'drive.mjs')
