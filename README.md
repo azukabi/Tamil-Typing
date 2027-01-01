@@ -1,4 +1,4 @@
-# Tamil
+# Tamil Typing
 
 Speak Tamil and see it written in Tamil. Works fully offline: nothing leaves the device.
 
