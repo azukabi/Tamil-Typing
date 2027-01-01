@@ -12,3 +12,4 @@ Windows/packages/
 *.idsig
 xcuserdata/
 .DS_Store
+iOS/team-id.txt

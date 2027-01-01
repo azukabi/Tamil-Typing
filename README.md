@@ -34,3 +34,6 @@ Back up `Android/keys/` and keep it private: Android updates must be signed with
 
 ## Made with
 tinyasr (Apache-2.0).
+
+## License
+The app code is under the [MIT License](LICENSE). The speech engine and models in `shared/web/engine` are not covered by it: they come from [TinyASR](https://github.com/dkaraush/tinyasr) and keep their own licenses.
