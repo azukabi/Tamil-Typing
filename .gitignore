@@ -14,3 +14,9 @@ xcuserdata/
 .DS_Store
 iOS/team-id.txt
 Windows/test/*.wav
+*.deb
+*.rpm
+*.AppImage
+Linux/out/
+Linux/font/
+Linux/node_modules/

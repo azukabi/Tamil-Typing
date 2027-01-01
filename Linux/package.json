@@ -1,0 +1,31 @@
+{
+  "name": "tamil-typing",
+  "productName": "Tamil Typing",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Speak Tamil and see it typed in Tamil. Works offline.",
+  "homepage": "https://github.com/azukabi/Tamil-Typing",
+  "author": "azukabi <371075519+azukabi@users.noreply.github.com>",
+  "license": "MIT",
+  "main": "main.js",
+  "devDependencies": {
+    "@fontsource/noto-sans-tamil": "^5.0.0",
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.amarlab.tamiltranslator",
+    "electronLanguages": ["en-US"],
+    "files": ["main.js", "icon.png", "font/*"],
+    "extraResources": [{ "from": "../shared/web", "to": "web" }],
+    "directories": { "output": "out" },
+    "npmRebuild": false,
+    "linux": {
+      "target": ["deb", "rpm", "AppImage"],
+      "icon": "icon.png",
+      "category": "Utility",
+      "executableName": "tamil-typing",
+      "synopsis": "Speak Tamil and see it typed in Tamil"
+    }
+  }
+}

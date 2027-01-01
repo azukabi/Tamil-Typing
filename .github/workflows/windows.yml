@@ -22,8 +22,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: windows-2022, file: Tamil-Typing-Windows-x64-Setup.exe }
-          - { os: windows-11-arm, file: Tamil-Typing-Windows-ARM64-Setup.exe }
+          - { os: windows-2022, file: Windows-x64-Setup.exe }
+          - { os: windows-11-arm, file: Windows-ARM64-Setup.exe }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -32,7 +32,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: installers, path: installers }
       - shell: pwsh
-        run: ./Windows/test/test.ps1 -Setup (Resolve-Path installers/${{ matrix.file }})
+        run: ./Windows/test/test.ps1 -Setup (Resolve-Path installers/Tamil-Typing-*-${{ matrix.file }})
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "screenshot-${{ matrix.os }}", path: windows-test.png, retention-days: 5, if-no-files-found: ignore }
+        with: { name: "screenshot-${{ matrix.os }}", path: app-test.png, retention-days: 5, if-no-files-found: ignore }

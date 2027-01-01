@@ -1,5 +1,5 @@
 # Installs the app for real, opens it, checks that it gets ready, and uninstalls it.
-# Speech is tested too if you put a recording next to this file as tamil.wav (it must say one of the words in drive.mjs).
+# Speech is tested too if you put a recording next to this file as tamil.wav (it must say one of the words in shared/test/drive.mjs).
 param([string]$Setup)
 $ErrorActionPreference = 'Stop'
 $clip = Join-Path $PSScriptRoot 'tamil.wav'
@@ -15,7 +15,7 @@ $k = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments
 New-Item $k -Force | Out-Null; Set-ItemProperty $k 'Tamil Typing.exe' $extra
 $app = Start-Process $exe -PassThru
 try {
-  node (Join-Path $PSScriptRoot 'drive.mjs') $(if ($speech) { 'speech' } else { 'open-only' })
+  node (Join-Path $PSScriptRoot '..\..\shared\test\drive.mjs') $(if ($speech) { 'speech' } else { 'open-only' })
   $code = $LASTEXITCODE
   if ($code) {
     $app.Refresh(); Write-Host "diag: exited=$($app.HasExited) title=$($app.MainWindowTitle)"
@@ -24,7 +24,7 @@ try {
     try { Write-Host "diag: port $((Invoke-WebRequest http://127.0.0.1:9222/json -TimeoutSec 5).Content)" } catch { Write-Host "diag: port $($_.Exception.Message)" }
     Add-Type -AssemblyName System.Windows.Forms, System.Drawing
     $b = [System.Windows.Forms.SystemInformation]::VirtualScreen; $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height
-    [System.Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size); $i.Save("$PWD\windows-test.png")
+    [System.Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size); $i.Save("$PWD\app-test.png")
   }
   if ($code) { throw 'the app did not pass the check' }
   if ($app.HasExited) { throw 'the app closed by itself' }

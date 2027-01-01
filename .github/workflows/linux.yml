@@ -1,0 +1,57 @@
+# Builds the Linux apps and tests them on Ubuntu and Fedora. Started by hand only; nothing is released.
+name: Linux
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq rpm && bash Linux/build.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: linux, path: Linux/out/Tamil-Typing-*, compression-level: 0, retention-days: 5, if-no-files-found: error }
+  ubuntu:
+    needs: build
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, file: x64.deb }
+          - { os: ubuntu-24.04, file: x64.AppImage }
+          - { os: ubuntu-24.04-arm, file: ARM64.deb }
+          - { os: ubuntu-24.04-arm, file: ARM64.AppImage }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: linux, path: apps }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb espeak-ng && sudo env "PATH=$PATH" bash Linux/test/test.sh apps/Tamil-Typing-*-${{ matrix.file }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "screenshot-ubuntu-${{ matrix.file }}", path: app-test.png, retention-days: 5, if-no-files-found: ignore }
+  fedora:
+    needs: build
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, file: x64.rpm }
+          - { os: ubuntu-24.04-arm, file: ARM64.rpm }
+    runs-on: ${{ matrix.os }}
+    container: { image: "fedora:latest", options: --privileged }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: linux, path: apps }
+      - run: dnf install -y -q nodejs espeak-ng xorg-x11-server-Xvfb xauth procps-ng util-linux && bash Linux/test/test.sh apps/Tamil-Typing-*-${{ matrix.file }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "screenshot-fedora-${{ matrix.file }}", path: app-test.png, retention-days: 5, if-no-files-found: ignore }

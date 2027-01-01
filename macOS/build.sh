@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")"
 APP="Tamil Typing.app"; TMP=$(mktemp -d); VERSION=$(cat ../shared/version.txt)
-rm -rf "$APP"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+rm -rf "$APP" Tamil-Typing-*.dmg; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 for ARCH in arm64 x86_64; do
   swiftc -O -target $ARCH-apple-macos13.3 main.swift ../shared/WebFiles.swift -o "$TMP/$ARCH" -framework AppKit -framework WebKit
 done
@@ -37,7 +37,7 @@ codesign --force --deep --sign - "$APP"   # ad-hoc signature (required to run on
 
 # one disk image per processor type: open it, drag Tamil Typing into Applications
 for ARCH in arm64 x86_64; do
-  [ $ARCH = arm64 ] && DMG=Tamil-Typing-Mac-AppleSilicon.dmg || DMG=Tamil-Typing-Mac-Intel.dmg
+  [ $ARCH = arm64 ] && DMG=Tamil-Typing-$VERSION-Mac-AppleSilicon.dmg || DMG=Tamil-Typing-$VERSION-Mac-Intel.dmg
   D="$TMP/dmg-$ARCH"; mkdir "$D"; cp -R "$APP" "$D/"; ln -s /Applications "$D/Applications"
   cp "$TMP/$ARCH" "$D/$APP/Contents/MacOS/Tamil"
   codesign --force --deep --sign - "$D/$APP"
