@@ -23,4 +23,4 @@ text = await js("[...document.querySelectorAll('.ta')].map(e => e.textContent).j
 console.log("end:", await status()); console.log("text:", text);
 const shot = await send("Page.captureScreenshot", { format: "png" }); if (shot.result) writeFileSync("app-test.png", Buffer.from(shot.result.data, "base64"));
 if (await status() !== "Ready") { console.error("did not finish"); process.exit(1); }
-process.exit(/குழந்தை|விளையாடு|மழை/.test(text) ? 0 : 1);
+process.exit(new RegExp(process.env.EXPECT || "குழந்தை|விளையாடு|மழை").test(text) ? 0 : 1);

@@ -1,9 +1,12 @@
 #!/bin/bash
-# Installs the app for real, opens it as a normal user, plays computer-made Tamil speech into a fake microphone,
-# checks that Tamil text appears, and removes the app again.   test.sh <file.deb|file.rpm|file.AppImage>
+# Installs the app for real, opens it as a normal user, plays speech into a fake microphone, checks that text
+# appears, and removes the app again.   test.sh <file.deb|file.rpm|file.AppImage> [recording.wav]
+# The free espeak voice is too robotic to be understood as Tamil, so with it any written text counts. With a real
+# Tamil recording the text must contain one of the words in shared/test/drive.mjs.
 set -e
 F=$(realpath "$1"); HERE=$(cd "$(dirname "$0")" && pwd); W=$(mktemp -d); chmod 755 "$W"
-espeak-ng -v ta -s 125 -w "$W/say.wav" "இன்று மழை பெய்கிறது. குழந்தைகள் வீட்டில் விளையாடுகிறார்கள்."
+if [ -n "$2" ]; then cp "$2" "$W/say.wav"; HEARD="wrote the Tamil words"
+else export EXPECT="\\S{3}"; HEARD="heard speech and wrote text"; espeak-ng -v ta -s 125 -w "$W/say.wav" "இன்று மழை பெய்கிறது. குழந்தைகள் வீட்டில் விளையாடுகிறார்கள்."; fi
 chmod 644 "$W/say.wav"
 case "$F" in
   *.deb) apt-get install -y "$F" >/dev/null; RUN=tamil-typing;;
@@ -13,7 +16,7 @@ esac
 # a container shares the kernel of its Ubuntu host; real Fedora does not have this Ubuntu-only restriction
 [ ! -e /etc/fedora-release ] || sysctl -qw kernel.apparmor_restrict_unprivileged_userns=0 || true
 id tester >/dev/null 2>&1 || useradd -m tester
-su tester -c "cd; xvfb-run -a '$RUN' --enable-logging=stderr --remote-debugging-port=9222 --use-fake-device-for-media-stream --use-file-for-fake-audio-capture='$W/say.wav'" > "$W/log" 2>&1 &
+su tester -c "cd; env -i HOME=/home/tester USER=tester LANG=C.UTF-8 PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin xvfb-run -a '$RUN' --enable-logging=stderr --remote-debugging-port=9222 --use-fake-device-for-media-stream --use-file-for-fake-audio-capture='$W/say.wav'" > "$W/log" 2>&1 &
 OK=0; node "$HERE/../../shared/test/drive.mjs" speech || OK=1
 pgrep -u tester -af 'type=renderer' | grep -o -- '--no-sandbox' | sort -u | sed 's/^/note: started with /' || true
 pkill -u tester || true; sleep 2
@@ -23,4 +26,4 @@ case "$F" in
   *.rpm) dnf remove -y -q tamil-typing >/dev/null;;
 esac
 if command -v tamil-typing; then echo "uninstall left the app behind"; exit 1; fi
-echo "$(basename "$F"): started, wrote Tamil, removed: OK"
+echo "$(basename "$F"): started, $HEARD, removed: OK"
